@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Serverövervakning</title>
+  <style>
+    body { font-family: sans-serif; max-width: 900px; margin: 30px auto; padding: 0 15px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border-bottom: 1px solid #ccc; padding: 8px; text-align: left; }
+    .tabell { overflow-x: auto; }
+    .LARM { background: #ffdcdc; }
+    .granser form { display: inline-block; margin: 0 20px 10px 0; }
+    .granser input { width: 60px; }
+  </style>
+</head>
+<body>
+  <!-- App.java byter ut allt inom dubbla klamrar mot data från databasen -->
+  <h1>Serverövervakning</h1>
+  <p>Min server mäts automatiskt var femte minut. De andra servrarna är testdata.</p>
+  <form method="post" action="/mat"><button>Mät servern nu</button></form>
+
+  <h2>Mätningar</h2>
+  <form>
+    <input name="sok" value="{{sok}}" placeholder="Server, plats eller typ" aria-label="Sök">
+    <select name="sort" aria-label="Sortering">
+      <option value="nyast">Nyast först</option>
+      <option value="hogst">Högsta värdet först</option>
+      <option value="lagst">Lägsta värdet först</option>
+    </select>
+    <button>Sök och sortera</button>
+  </form>
+  <div class="tabell">
+  <table>
+    <tr><th>Tid</th><th>Server</th><th>Plats</th><th>Typ</th><th>Värde</th><th></th></tr>
+    {{matningar}}
+  </table>
+  </div>
+  <p>{{sidor}}</p>
+
+  <h2>Larmgränser</h2>
+  <p>Värden över gränsen visas som larm.</p>
+  <div class="granser">{{larmgranser}}</div>
+
+  <h2>Rapport</h2>
+  <div class="tabell">
+  <table>
+    <tr><th>Server</th><th>Typ</th><th>Lägst</th><th>Medel</th><th>Högst</th></tr>
+    {{rapport}}
+  </table>
+  </div>
+</body>
+</html>
