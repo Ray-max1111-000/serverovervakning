@@ -1,0 +1,32 @@
+# docker-compose.yml: startar databasen och webbsidan med ett kommando:
+#   docker compose up -d
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped           # starta igen om datorn startas om
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass   # adminlösenord (bara för skolprojektet)
+      MYSQL_DATABASE: overvakning     # databasen som skapas vid start
+      TZ: Europe/Stockholm            # svensk tid på mätningarna
+    ports:
+      - "3307:3306"                   # anslut utifrån på port 3307
+    volumes:
+      # filerna körs automatiskt första gången, i namnordning
+      - ./tabeller.sql:/docker-entrypoint-initdb.d/1_tabeller.sql
+      - ./testdata.sql:/docker-entrypoint-initdb.d/2_testdata.sql
+
+  web:
+    image: eclipse-temurin:21-jdk     # Java 21
+    restart: unless-stopped
+    working_dir: /app
+    volumes:
+      - ./App.java:/app/App.java
+      - ./index.html:/app/index.html
+    # hämta MySQL-drivrutinen och starta sedan programmet
+    command: >
+      sh -c "curl -sfLo mysql.jar https://repo1.maven.org/maven2/com/mysql/mysql-connector-j/9.1.0/mysql-connector-j-9.1.0.jar
+      && java -cp mysql.jar App.java"
+    ports:
+      - "8080:5000"                   # öppna http://localhost:8080
+    depends_on:
+      - db
