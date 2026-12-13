@@ -57,21 +57,54 @@ erDiagram
 | `index.html` | Hur webbsidan ser ut |
 | `docker-compose.yml` | Startar MySQL och webbsidan |
 
-## 4. Köra projektet
-Kräver bara Docker.
+## 4. Testa projektet
+Det enda som behövs är Docker, och DBeaver för att titta i databasen.
+
+### Steg 1: Starta
 ```bash
+git clone https://github.com/Ray-max1111-000/serverovervakning.git
+cd serverovervakning
 docker compose up -d
 ```
-Vänta ungefär en minut första gången och öppna sedan http://localhost:8080.
-Temperatur mäts bara om datorn har en givare som Docker kommer åt, till exempel en Raspberry Pi.
+Första gången tar det några minuter, eftersom Docker laddar ner MySQL och Java.
 
-Köra alla exempelfrågor:
+### Steg 2: Öppna webbsidan
+Gå till http://localhost:8080 och tryck på **Mät servern nu**. Då mäts den här datorn.
+Temperatur mäts bara om Docker kommer åt en givare, till exempel på en Raspberry Pi.
+
+### Steg 3: Anslut med DBeaver
+Välj **Ny databasanslutning → MySQL** och fyll i:
+
+| Fält | Värde |
+|---|---|
+| Server Host | `localhost` |
+| Port | `3307` |
+| Database | `overvakning` |
+| Username | `root` |
+| Password | `rootpass` |
+
+Porten är 3307 och inte 3306, så att den inte krockar med en MySQL som redan finns på datorn.
+
+Om det står *"Public Key Retrieval is not allowed"*: öppna **Driver properties** och sätt
+`allowPublicKeyRetrieval` till `true`.
+
+### Steg 4: Prova i DBeaver
+- **Se ER-diagrammet:** dubbelklicka på databasen `overvakning` och välj fliken **ER Diagram**.
+- **Köra exempelfrågorna:** öppna en SQL-editor, klistra in innehållet i `fragor.sql` och kör hela
+  skriptet med **Alt+X**. Enskilda frågor körs med **Ctrl+Enter**.
+- **Se att webbsidan och databasen hör ihop:** tryck på **Mät servern nu** på webbsidan och kör sedan:
+  ```sql
+  SELECT * FROM matlista ORDER BY tid DESC;
+  ```
+
+### Utan DBeaver
+Exempelfrågorna går också att köra i en terminal (inte PowerShell):
 ```bash
 docker compose exec -T db mysql -uroot -prootpass --default-character-set=utf8mb4 -t overvakning < fragor.sql
 ```
-Ansluta med ett SQL-verktyg: host `localhost`, port `3307`, användare `root`, lösenord `rootpass`.
 
-Stoppa och radera allt (nästa start ger nya testdata):
+### Stoppa
+Det här raderar databasen. Nästa start ger nya testdata.
 ```bash
 docker compose down -v
 ```
