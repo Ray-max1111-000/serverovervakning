@@ -103,7 +103,7 @@ docker compose down -v
   larmgränser. Lösenorden står i filerna för att det är ett skolprojekt. I ett riktigt system skulle
   de ligga utanför koden.
 
-## 7. Checklista mot uppgiften
+## 7. Checklista
 | # | Krav | Var |
 |---|---|---|
 | 1 | Beskriva applikationen | Avsnitt 1 |
